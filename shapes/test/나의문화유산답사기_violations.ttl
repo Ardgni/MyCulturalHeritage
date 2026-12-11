@@ -1,0 +1,273 @@
+# =====================================================================
+# 나의문화유산답사기_violations.ttl
+# SHACL 위반 시험 데이터 (shapes/test/)
+#
+# 목적   : 셰이프(나의문화유산답사기_shapes.ttl)가 위반을 실제로 잡아내는지 확인한다.
+# 사용법 : 이 파일 하나만 "우리 데이터" 칸에 붙여 넣고 셰이프로 검증한다.
+#          (본 온톨로지 데이터와 합치지 않는다. 온톨로지의 함수형·역함수형 속성을
+#           일부러 어기므로 추론기(HermiT)에 올리지 않는다.)
+# 구성   : 위반 14개(V01~V14). 위반 개체마다 해당 위반 외의 필수 값은 모두 갖추어
+#          한 가지 원인의 위반만 일으키도록 했다. (V08은 같은 값이 nodeKind와
+#          datatype 제약을 함께 어긴다.)
+#
+#  ID   위반 개체                         어기는 제약                         관련 셰이프
+#  V01  V01_Obj_NoDesignation             minCount  hasDesignation 누락       HeritageObjectShape
+#  V02  V02_Place_NoLabel                 minCount  rdfs:label 누락           PlaceShape
+#  V03  V03_Obj_TwoDatings                maxCount  hasDating 2개             HeritageObjectShape
+#  V04  V04_Des (V04_Obj_*)               maxCount  hasDesignationCategory 2개 DesignationShape
+#  V05  V05_Des (V05_Obj_*)               datatype  validFrom이 문자열        DesignationShape
+#  V06  V06_Obj_BadQuantity               datatype  quantityValue가 문자열    HeritageObjectShape
+#  V07  V07_Loc (V07_Obj_*)               nodeKind  atPlace가 리터럴          LocationSituationShape
+#  V08  V08_Loc (V08_Obj_*)               nodeKind  fullAddress가 IRI         LocationSituationShape
+#  V09  V09_Dating (V09_Obj_*)            node      hasDating 값이 DatingShape 위반 HeritageObjectShape, DatingShape
+#  V10  V10_Obj_PlainLabel                datatype  rdfs:label 언어 태그 없음 HeritageObjectShape
+#  V11  V11_Loc (V11_Obj_*)               maxCount  atPlace 2개               LocationSituationShape
+#  V12  V12_Loc (V12_Obj_*)               minCount  atPlace 누락              LocationSituationShape
+#  V13  V13_Loc (V13_Obj_*)               minCount  hasLocationType 누락      LocationSituationShape
+#  V14  V14_Place_TwoParents              maxCount  isPartOfPlace 2개         PlaceShape
+#
+# 참고 : 위반 개체에 연결된 값이 셰이프(sh:node)를 어기면 연결한 객체 쪽에서도
+#        위반이 함께 보고된다(예: V07, V08, V09, V11~V13). 그래서 결과표의 행 수는
+#        위반 ID 수(14)보다 많다.
+# =====================================================================
+
+@prefix ext:  <http://example.org/myculturalheritage/ext#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------
+# 공용 정상 개체 (위반이 아닌 부분을 채우는 용도)
+# ---------------------------------------------------------------------
+ext:V_OK_Dating a ext:Dating ;
+    ext:hasPeriod ext:Period_Joseon ;
+    rdfs:label "정상 제작시기"@ko .
+
+
+# ---------------------------------------------------------------------
+# V01 minCount: HeritageObject에 hasDesignation 없음
+# ---------------------------------------------------------------------
+ext:V01_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V01_Obj_NoDesignation a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasLocationSituation ext:V01_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "지정 없는 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V02 minCount: Place에 rdfs:label 없음
+# ---------------------------------------------------------------------
+ext:V02_Place_NoLabel a ext:Place ;
+    ext:isPartOfPlace ext:Place_Jeonbuk .
+
+# ---------------------------------------------------------------------
+# V03 maxCount: hasDating 2개 (반복 불가인데 두 번)
+# ---------------------------------------------------------------------
+ext:V03_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V03_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V03_Dating2 a ext:Dating ;
+    ext:hasPeriod ext:Period_Goryeo ;
+    rdfs:label "두 번째 제작시기"@ko .
+ext:V03_Obj_TwoDatings a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating , ext:V03_Dating2 ;
+    ext:hasDesignation ext:V03_Des ;
+    ext:hasLocationSituation ext:V03_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "제작시기 2개 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V04 maxCount: Designation에 hasDesignationCategory 2개
+# ---------------------------------------------------------------------
+ext:V04_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure , ext:Cat_NationalTreasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "지정 유형 2개"@ko .
+ext:V04_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V04_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V04_Des ;
+    ext:hasLocationSituation ext:V04_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "지정 유형 2개 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V05 datatype: validFrom이 xsd:dateTime이 아닌 문자열
+# ---------------------------------------------------------------------
+ext:V05_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "1963-01-21" ;
+    rdfs:label "문자열 지정일"@ko .
+ext:V05_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V05_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V05_Des ;
+    ext:hasLocationSituation ext:V05_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "문자열 지정일 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V06 datatype: quantityValue가 숫자가 아닌 문자열
+# ---------------------------------------------------------------------
+ext:V06_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V06_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V06_Obj_BadQuantity a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V06_Des ;
+    ext:hasLocationSituation ext:V06_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    ext:quantityValue "아홉" ;
+    rdfs:label "수량 오류 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V07 nodeKind: atPlace 값이 IRI가 아닌 리터럴
+# ---------------------------------------------------------------------
+ext:V07_Loc a ext:LocationSituation ;
+    ext:atPlace "남원시" ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "리터럴 장소"@ko .
+ext:V07_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V07_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V07_Des ;
+    ext:hasLocationSituation ext:V07_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "리터럴 장소 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V08 nodeKind: fullAddress 값이 리터럴이 아닌 IRI
+# ---------------------------------------------------------------------
+ext:V08_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    ext:fullAddress ext:Place_Namwon ;
+    rdfs:label "IRI 주소"@ko .
+ext:V08_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V08_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V08_Des ;
+    ext:hasLocationSituation ext:V08_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "IRI 주소 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V09 node: hasDating이 가리키는 Dating에 hasPeriod 없음 (DatingShape 위반)
+# ---------------------------------------------------------------------
+ext:V09_Dating a ext:Dating ;
+    rdfs:label "시대 없는 제작시기"@ko .
+ext:V09_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V09_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V09_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V09_Dating ;
+    ext:hasDesignation ext:V09_Des ;
+    ext:hasLocationSituation ext:V09_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "시대 없는 제작시기 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V10 datatype: rdfs:label에 언어 태그 없음 (rdf:langString이어야 함)
+# ---------------------------------------------------------------------
+ext:V10_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V10_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "정상 소재"@ko .
+ext:V10_Obj_PlainLabel a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V10_Des ;
+    ext:hasLocationSituation ext:V10_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "언어 태그 없는 라벨" .
+
+# ---------------------------------------------------------------------
+# V11 maxCount: atPlace 2개
+# ---------------------------------------------------------------------
+ext:V11_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon , ext:Place_Gyeongju ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "장소 2개"@ko .
+ext:V11_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V11_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V11_Des ;
+    ext:hasLocationSituation ext:V11_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "장소 2개 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V12 minCount: atPlace 없음
+# ---------------------------------------------------------------------
+ext:V12_Loc a ext:LocationSituation ;
+    ext:hasLocationType ext:LT_AddressColumn ;
+    rdfs:label "장소 없는 소재"@ko .
+ext:V12_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V12_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V12_Des ;
+    ext:hasLocationSituation ext:V12_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "장소 없는 소재 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V13 minCount: hasLocationType 없음
+# ---------------------------------------------------------------------
+ext:V13_Loc a ext:LocationSituation ;
+    ext:atPlace ext:Place_Namwon ;
+    rdfs:label "유형 없는 소재"@ko .
+ext:V13_Des a ext:Designation ;
+    ext:hasDesignationCategory ext:Cat_Treasure ;
+    ext:validFrom "2000-01-01T00:00:00"^^xsd:dateTime ;
+    rdfs:label "정상 지정"@ko .
+ext:V13_Obj a ext:HeritageObject ;
+    ext:hasDating ext:V_OK_Dating ;
+    ext:hasDesignation ext:V13_Des ;
+    ext:hasLocationSituation ext:V13_Loc ;
+    ext:isClassifiedAs ext:Cls_GovWoodblock ;
+    rdfs:label "유형 없는 소재 객체"@ko .
+
+# ---------------------------------------------------------------------
+# V14 maxCount: isPartOfPlace 2개
+# ---------------------------------------------------------------------
+ext:V14_Place_TwoParents a ext:Place ;
+    ext:isPartOfPlace ext:Place_Jeonbuk , ext:Place_Gyeongbuk ;
+    rdfs:label "상위 장소 2개"@ko .

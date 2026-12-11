@@ -1,0 +1,86 @@
+@prefix ext: <http://example.org/myculturalheritage/ext#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+ext:HeritageObjectShape a sh:NodeShape ; # ← shapeID
+    sh:targetClass ext:HeritageObject ; # ← targetClass (확장 열)
+    sh:property [
+        sh:path ext:hasDating ;         # ← propertyID
+        sh:name "제작시기를 가짐" ;            # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:IRI ;            # ← valueNodeType = IRI
+        sh:description "객체마다 제작시기 1개" ; # ← note
+    ] ;
+    sh:property [
+        sh:path ext:hasDesignation ;    # ← propertyID
+        sh:name "지정을 가짐" ;              # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:nodeKind sh:IRI ;            # ← valueNodeType = IRI
+        sh:description "지정 해제 후 재지정 관리를 위해 repeatable=TRUE" ; # ← note
+    ] ;
+    sh:property [
+        sh:path ext:hasLocationSituation ; # ← propertyID
+        sh:name "소재 상황을 가짐" ;           # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:nodeKind sh:IRI ;            # ← valueNodeType = IRI
+    ] ;
+    sh:property [
+        sh:path ext:isClassifiedAs ;    # ← propertyID
+        sh:name "분류됨" ;                 # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:nodeKind sh:IRI ;            # ← valueNodeType = IRI
+        sh:description "분류 개념은 최하위 개념을 연결" ; # ← note
+    ] ;
+    sh:property [
+        sh:path ext:quantityValue ;     # ← propertyID
+        sh:name "수량 값" ;                # ← propertyLabel
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:Literal ;        # ← valueNodeType = Literal
+        sh:datatype xsd:integer ;       # ← valueDataType
+    ] ;
+    sh:property [
+        sh:path ext:quantityUnit ;      # ← propertyID
+        sh:name "수량 단위" ;               # ← propertyLabel
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:Literal ;        # ← valueNodeType = Literal
+        sh:datatype xsd:string ;        # ← valueDataType
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;            # ← propertyID
+        sh:name "라벨" ;                  # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:nodeKind sh:Literal ;        # ← valueNodeType = Literal
+    ] ;
+    .
+
+ext:DesignationShape a sh:NodeShape ;   # ← shapeID
+    sh:targetClass ext:Designation ;    # ← targetClass (확장 열)
+    sh:property [
+        sh:path ext:hasDesignationCategory ; # ← propertyID
+        sh:name "지정 유형을 가짐" ;           # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:IRI ;            # ← valueNodeType = IRI
+        sh:description "국보·보물·사적 등" ;   # ← note
+    ] ;
+    sh:property [
+        sh:path ext:validFrom ;         # ← propertyID
+        sh:name "지정일(시작)" ;             # ← propertyLabel
+        sh:minCount 1 ;                 # ← mandatory = TRUE
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:Literal ;        # ← valueNodeType = Literal
+        sh:datatype xsd:dateTime ;      # ← valueDataType
+    ] ;
+    sh:property [
+        sh:path ext:validTo ;           # ← propertyID
+        sh:name "해제일(종료)" ;             # ← propertyLabel
+        sh:maxCount 1 ;                 # ← repeatable = FALSE
+        sh:nodeKind sh:Literal ;        # ← valueNodeType = Literal
+        sh:datatype xsd:dateTime ;      # ← valueDataType
+        sh:description "현재 지정 중이면 없음" ; # ← note
+    ] ;
+    .

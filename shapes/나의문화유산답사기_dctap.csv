@@ -1,0 +1,11 @@
+﻿shapeID,targetClass,propertyID,propertyLabel,mandatory,repeatable,valueNodeType,valueDataType,valueShape,note
+HeritageObjectShape,ext:HeritageObject,ext:hasDating,제작시기를 가짐,TRUE,FALSE,IRI,,,객체마다 제작시기 1개
+,,ext:hasDesignation,지정을 가짐,TRUE,TRUE,IRI,,,지정 해제 후 재지정 관리를 위해 repeatable=TRUE
+,,ext:hasLocationSituation,소재 상황을 가짐,TRUE,TRUE,IRI,,,
+,,ext:isClassifiedAs,분류됨,TRUE,TRUE,IRI,,,분류 개념은 최하위 개념을 연결
+,,ext:quantityValue,수량 값,FALSE,FALSE,Literal,integer,,
+,,ext:quantityUnit,수량 단위,FALSE,FALSE,Literal,string,,
+,,rdfs:label,라벨,TRUE,TRUE,Literal,,,
+DesignationShape,ext:Designation,ext:hasDesignationCategory,지정 유형을 가짐,TRUE,FALSE,IRI,,,국보·보물·사적 등
+,,ext:validFrom,지정일(시작),TRUE,FALSE,Literal,dateTime,,
+,,ext:validTo,해제일(종료),FALSE,FALSE,Literal,dateTime,,현재 지정 중이면 없음

@@ -1,0 +1,218 @@
+# =====================================================================
+# 나의문화유산답사기_CQ.rq
+# 새 CQ(N1~N5)의 SPARQL 질의와 위키데이터 연합 질의(F1, F2) 원문
+#
+# 대상 데이터 : 나의문화유산답사기_ext.ttl (v4, 시범 6건)
+# 접두어      : ext: = http://example.org/myculturalheritage/ext#
+# 사용법      : "# ===== ... =====" 로 구분된 블록 하나가 질의 하나이다.
+#               블록마다 PREFIX를 포함하므로 한 블록만 복사해 실행하면 된다.
+#               (한 파일에 SELECT가 여러 개라 파일 전체를 한 번에 실행하면 오류가 난다)
+# =====================================================================
+
+# ===== N1 [필수] 문화재 X는 어떤 지정 이력을 거쳤고, 각 이력의 기간은 언제부터 언제까지인가? =====
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?obj ?objLabel ?catLabel ?from ?to
+WHERE {
+  # 한 객체만 보려면 아래 줄의 주석을 풀고 개체를 바꾼다.
+  # VALUES ?obj { ext:Obj04_SamgukYusa }
+  ?obj a ext:HeritageObject ;
+       ext:hasDesignation ?d ;
+       rdfs:label ?objLabel .
+  FILTER(LANG(?objLabel) = "ko")
+  ?d ext:hasDesignationCategory ?cat ;
+     ext:validFrom ?from .
+  ?cat rdfs:label ?catLabel .
+  FILTER(LANG(?catLabel) = "ko")
+  OPTIONAL { ?d ext:validTo ?to }      # 해제일이 없으면 현재 지정 중
+}
+ORDER BY ?obj ?from
+
+# ===== N2 [필수] 지정이 해제되었다면 해제일과 유형·사유는 무엇이고, 이후 다시 지정된 적이 있는가?
+#   재지정 여부는 nextDesignation으로 먼저 찾고, 없으면 같은 객체의 해제일 이후 지정으로 찾는다.
+#   시범 데이터에는 후속 지정 개체가 없어 ?redesignatedOn이 비어 있다(해제 유형으로 재지정 여부만 알 수 있다). =====
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?obj ?objLabel ?catLabel ?revokedOn ?releaseTypeLabel ?reason
+       (COALESCE(?nextFrom, ?laterFrom) AS ?redesignatedOn)
+WHERE {
+  ?obj ext:hasDesignation ?d ;
+       rdfs:label ?objLabel .
+  FILTER(LANG(?objLabel) = "ko")
+  ?d ext:validTo ?revokedOn ;
+     ext:hasDesignationCategory ?cat .
+  ?cat rdfs:label ?catLabel .
+  FILTER(LANG(?catLabel) = "ko")
+  OPTIONAL {
+    ?d ext:hasReleaseType ?rt .
+    ?rt rdfs:label ?releaseTypeLabel .
+    FILTER(LANG(?releaseTypeLabel) = "ko")
+  }
+  OPTIONAL { ?d ext:releaseReason ?reason }
+  OPTIONAL { ?d ext:nextDesignation ?d2 . ?d2 ext:validFrom ?nextFrom }
+  OPTIONAL {
+    ?obj ext:hasDesignation ?d3 .
+    ?d3 ext:validFrom ?laterFrom .
+    FILTER(?d3 != ?d && ?laterFrom >= ?revokedOn)
+  }
+}
+ORDER BY ?obj ?revokedOn
+
+# ===== N3 [선택] 문화재 X의 각 지정은 어떤 법적 근거 아래, 어떤 주체에 의해 이루어졌는가?
+#   지정 근거·해제 근거는 hasLegalBasis의 하위 속성이라 경로로 함께 찾는다.
+#   초안의 ?level(국가·시도 구분)에 해당하는 속성은 온톨로지에 없어 제외했다. =====
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?obj ?objLabel ?d ?catLabel ?law ?lawText ?authorityLabel
+WHERE {
+  ?obj ext:hasDesignation ?d ;
+       rdfs:label ?objLabel .
+  FILTER(LANG(?objLabel) = "ko")
+  ?d ext:hasDesignationCategory ?cat .
+  ?cat rdfs:label ?catLabel .
+  FILTER(LANG(?catLabel) = "ko")
+  OPTIONAL {
+    ?d (ext:hasLegalBasis|ext:hasDesignationBasis|ext:hasReleaseBasis) ?law .
+    OPTIONAL { ?law ext:legalBasisText ?lawText }
+  }
+  OPTIONAL {
+    ?d ext:designatedBy ?authority .
+    ?authority rdfs:label ?authorityLabel .
+    FILTER(LANG(?authorityLabel) = "ko")
+  }
+}
+ORDER BY ?obj ?d
+
+# ===== N4 [선택, 보류] 문화재 X에 부여된 지정번호와 각 번호의 유효 기간·공개 표기 여부는?
+#   현재 온톨로지에는 지정번호 클래스(DesignationNumber)와 속성이 없어 실행할 수 없다.
+#   아래는 초안의 질의를 ext: 접두어로 옮긴 설계 스케치이며, 주석을 풀어도 결과는 0행이다. =====
+# PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+# PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+#
+# SELECT ?number ?cat ?from ?to ?internalOnly
+# WHERE {
+#   ?obj ext:hasIdentifier ?id .
+#   ?id a ext:DesignationNumber ;
+#       ext:identifierValue ?number ;
+#       ext:forCategory ?cat ;
+#       ext:validFrom ?from .
+#   OPTIONAL { ?id ext:validTo ?to }
+#   OPTIONAL { ?id ext:internalOnly ?internalOnly }
+# }
+
+# ===== N5-a [필수] 문화재 X의 소재가 바뀌었다면 이전 소재지와 이후 소재지는 어디인가?
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?obj ?objLabel ?change ?fromAddress ?fromPlaceLabel ?toAddress ?toPlaceLabel ?changedOn ?cause
+WHERE {
+  ?change a ext:LocationChange ;
+          ext:fromLocation ?from ;
+          ext:toLocation ?to .
+  ?obj ext:hasLocationSituation ?from ;
+       rdfs:label ?objLabel .
+  FILTER(LANG(?objLabel) = "ko")
+  OPTIONAL { ?from ext:fullAddress ?fromAddress }
+  OPTIONAL { ?from ext:atPlace ?fp . ?fp rdfs:label ?fromPlaceLabel . FILTER(LANG(?fromPlaceLabel) = "ko") }
+  OPTIONAL { ?to ext:fullAddress ?toAddress }
+  OPTIONAL { ?to ext:atPlace ?tp . ?tp rdfs:label ?toPlaceLabel . FILTER(LANG(?toPlaceLabel) = "ko") }
+  OPTIONAL { ?change ext:changeDate ?changedOn }
+  OPTIONAL { ?change ext:changeCause ?cause }
+}
+
+# ===== N5-b [필수, 설계 질의] 문화재 X가 지정된 시점의 소재지는 어디였는가?
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?obj ?objLabel ?designatedOn ?placeLabel ?address
+WHERE {
+  ?obj ext:hasDesignation ?d ;
+       ext:hasLocationSituation ?loc ;
+       rdfs:label ?objLabel .
+  FILTER(LANG(?objLabel) = "ko")
+  ?d ext:validFrom ?designatedOn .
+  ?loc ext:locationValidFrom ?lFrom .
+  OPTIONAL { ?loc ext:locationValidTo ?lTo }
+  FILTER(?lFrom <= ?designatedOn && (!BOUND(?lTo) || ?lTo >= ?designatedOn))
+  OPTIONAL { ?loc ext:fullAddress ?address }
+  OPTIONAL { ?loc ext:atPlace ?place . ?place rdfs:label ?placeLabel . FILTER(LANG(?placeLabel) = "ko") }
+}
+ORDER BY ?obj ?designatedOn
+
+# ===== F1 [위키데이터 연합] 우리 문화유산 객체의 rdfs:seeAlso(위키데이터)를 따라가 위키데이터의 유형(P31)과 지정(P1435, 시작 P580·종료 P582)을 가져온다.
+#   목적: 우리 지정 이력(N1)을 위키데이터의 지정 기록과 대조한다.
+#   연합 질의를 지원하는 엔진(Apache Jena, GraphDB, rdflib 등)에서 실행한다. Protégé의 SPARQL 탭은 SERVICE를 지원하지 않는다.
+#   라벨은 wikibase:label 서비스 대신 rdfs:label을 직접 조회한다(rdflib 등 일반 엔진에서도 동작하도록). ko 라벨이 없으면 en 라벨을 쓴다.
+#   엔진이 ?wd 바인딩을 SERVICE로 넘기지 않는 경우에는 SERVICE 안에 VALUES ?wd { wd:Q485538 wd:Q485552 wd:Q16092911 } 를 넣는다. =====
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX p:    <http://www.wikidata.org/prop/>
+PREFIX ps:   <http://www.wikidata.org/prop/statement/>
+PREFIX pq:   <http://www.wikidata.org/prop/qualifier/>
+
+SELECT ?obj ?objLabel ?wd ?wdTypeLabel ?wdDesignationLabel ?wdStart ?wdEnd
+WHERE {
+  ?obj a ext:HeritageObject ;
+       rdfs:label ?objLabel ;
+       rdfs:seeAlso ?wd .
+  FILTER(LANG(?objLabel) = "ko")
+  FILTER(STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/"))
+  SERVICE <https://query.wikidata.org/sparql> {
+    OPTIONAL {
+      ?wd wdt:P31 ?wdType .
+      OPTIONAL { ?wdType rdfs:label ?typeKo . FILTER(LANG(?typeKo) = "ko") }
+      OPTIONAL { ?wdType rdfs:label ?typeEn . FILTER(LANG(?typeEn) = "en") }
+    }
+    OPTIONAL {
+      ?wd p:P1435 ?st .
+      ?st ps:P1435 ?wdDesignation .
+      OPTIONAL { ?wdDesignation rdfs:label ?desKo . FILTER(LANG(?desKo) = "ko") }
+      OPTIONAL { ?wdDesignation rdfs:label ?desEn . FILTER(LANG(?desEn) = "en") }
+      OPTIONAL { ?st pq:P580 ?wdStart . }
+      OPTIONAL { ?st pq:P582 ?wdEnd . }
+    }
+  }
+  BIND(COALESCE(?typeKo, ?typeEn) AS ?wdTypeLabel)
+  BIND(COALESCE(?desKo, ?desEn) AS ?wdDesignationLabel)
+}
+ORDER BY ?obj
+
+# ===== F2 [위키데이터 연합] 우리 장소 개체의 위키데이터 상위 행정구역(P131)과 좌표(P625)를 가져와 우리 isPartOfPlace 계층과 비교한다.
+#   ?localParentLabel과 ?wdParentLabel이 다르면 계층 모델링 차이를 확인할 대상이다.
+#   위키데이터 링크(rdfs:seeAlso)가 없는 장소(금정구, 남원시 등)는 결과에서 빠진다. =====
+PREFIX ext:  <http://example.org/myculturalheritage/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+PREFIX p:    <http://www.wikidata.org/prop/>
+PREFIX ps:   <http://www.wikidata.org/prop/statement/>
+PREFIX pq:   <http://www.wikidata.org/prop/qualifier/>
+
+SELECT ?place ?placeLabel ?localParentLabel ?wdParentLabel ?coord
+WHERE {
+  ?place a ext:Place ;
+         rdfs:label ?placeLabel ;
+         rdfs:seeAlso ?wd .
+  FILTER(LANG(?placeLabel) = "ko")
+  FILTER(STRSTARTS(STR(?wd), "http://www.wikidata.org/entity/"))
+  OPTIONAL {
+    ?place ext:isPartOfPlace ?lp .
+    ?lp rdfs:label ?localParentLabel .
+    FILTER(LANG(?localParentLabel) = "ko")
+  }
+  SERVICE <https://query.wikidata.org/sparql> {
+    OPTIONAL {
+      ?wd wdt:P131 ?wdParent .
+      OPTIONAL { ?wdParent rdfs:label ?parKo . FILTER(LANG(?parKo) = "ko") }
+      OPTIONAL { ?wdParent rdfs:label ?parEn . FILTER(LANG(?parEn) = "en") }
+    }
+    OPTIONAL { ?wd wdt:P625 ?coord . }
+  }
+  BIND(COALESCE(?parKo, ?parEn) AS ?wdParentLabel)
+}
+ORDER BY ?placeLabel

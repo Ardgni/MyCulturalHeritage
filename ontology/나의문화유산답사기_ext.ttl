@@ -1,0 +1,1182 @@
+@prefix : <http://example.org/myculturalheritage/ext#> .
+@prefix ext: <http://example.org/myculturalheritage/ext#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ext1: <http://example.org/myculturalheritage/ext#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://example.org/myculturalheritage/ext#> .
+
+<http://example.org/myculturalheritage/ext> rdf:type owl:Ontology ;
+                                             dcterms:license <https://creativecommons.org/licenses/by-nc-sa/4.0/> ;
+                                             rdfs:comment """국가유산 지정, 해제 이력과 소재지 변동 모델링용 확장 온톨로지.
+기반 온톨로지: ArCo"""@ko ;
+                                             rdfs:label "My Cultural Heritage Trip - extension ontology"@en ,
+                                                        "나의문화유산답사기 확장 온톨로지"@ko .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://example.org/myculturalheritage/ext#atInstitution
+ext1:atInstitution rdf:type owl:ObjectProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain ext1:LocationSituation ;
+                   rdfs:range ext1:Institution ;
+                   rdfs:label "atInstitution"@en ,
+                              "기관에 위치함"@ko ;
+                   rdfs:seeAlso <https://w3id.org/arco/ontology/location/atSite> .
+
+
+###  http://example.org/myculturalheritage/ext#atPlace
+ext1:atPlace rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain ext1:LocationSituation ;
+             rdfs:range ext1:Place ;
+             rdfs:label "atPlace"@en ,
+                        "장소에 위치함"@ko ;
+             rdfs:seeAlso <https://w3id.org/arco/ontology/location/atLocation> .
+
+
+###  http://example.org/myculturalheritage/ext#classifies
+ext1:classifies rdf:type owl:ObjectProperty ;
+                owl:inverseOf ext1:isClassifiedAs ;
+                rdfs:domain ext1:ClassificationConcept ;
+                rdfs:range ext1:HeritageObject ;
+                rdfs:label "classifies"@en ,
+                           "분류함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#designatedBy
+ext1:designatedBy rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain ext1:Designation ;
+                  rdfs:range ext1:Institution ;
+                  rdfs:label "designatedBy"@en ,
+                             "지정 주체"@ko ;
+                  rdfs:seeAlso <https://w3id.org/arco/ontology/core/involvesAgent> .
+
+
+###  http://example.org/myculturalheritage/ext#fromLocation
+ext1:fromLocation rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain ext1:LocationChange ;
+                  rdfs:range ext1:LocationSituation ;
+                  rdfs:comment "N5: 소재 변경 이전의 소재 상황"@ko ;
+                  rdfs:label "fromLocation"@en ,
+                             "이전 소재"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasBroaderConcept
+ext1:hasBroaderConcept rdf:type owl:ObjectProperty ;
+                       owl:inverseOf ext1:hasNarrowerConcept ;
+                       rdf:type owl:TransitiveProperty ;
+                       rdfs:domain ext1:ClassificationConcept ;
+                       rdfs:range ext1:ClassificationConcept ;
+                       rdfs:label "hasBroaderConcept"@en ,
+                                  "상위 분류를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasDating
+ext1:hasDating rdf:type owl:ObjectProperty ;
+               owl:inverseOf ext1:isDatingOf ;
+               rdfs:domain ext1:HeritageObject ;
+               rdfs:range ext1:Dating ;
+               rdfs:label "hasDating"@en ,
+                          "제작시기를 가짐"@ko ;
+               rdfs:seeAlso <https://w3id.org/arco/ontology/context-description/hasDating> .
+
+
+###  http://example.org/myculturalheritage/ext#hasDesignation
+ext1:hasDesignation rdf:type owl:ObjectProperty ;
+                    owl:inverseOf ext1:isDesignationOf ;
+                    rdf:type owl:InverseFunctionalProperty ;
+                    rdfs:domain ext1:HeritageObject ;
+                    rdfs:range ext1:Designation ;
+                    rdfs:label "hasDesignation"@en ,
+                               "지정을 가짐"@ko ;
+                    rdfs:seeAlso <https://w3id.org/arco/ontology/core/hasClassificationInTime> .
+
+
+###  http://example.org/myculturalheritage/ext#hasDesignationBasis
+ext1:hasDesignationBasis rdf:type owl:ObjectProperty ;
+                         rdfs:subPropertyOf ext1:hasLegalBasis ;
+                         rdfs:domain ext1:Designation ;
+                         rdfs:range ext1:LegalBasis ;
+                         rdfs:label "hasDesignationBasis"@en ,
+                                    "지정 근거를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasDesignationCategory
+ext1:hasDesignationCategory rdf:type owl:ObjectProperty ,
+                                     owl:FunctionalProperty ;
+                            rdfs:domain ext1:Designation ;
+                            rdfs:range ext1:DesignationCategory ;
+                            rdfs:label "hasDesignationCategory"@en ,
+                                       "지정 유형을 가짐"@ko ;
+                            rdfs:seeAlso <https://w3id.org/arco/ontology/core/hasConcept> .
+
+
+###  http://example.org/myculturalheritage/ext#hasLegalBasis
+ext1:hasLegalBasis rdf:type owl:ObjectProperty ;
+                   rdfs:domain ext1:Designation ;
+                   rdfs:range ext1:LegalBasis ;
+                   rdfs:comment "N3: 지정 또는 해제의 근거 법령"@ko ;
+                   rdfs:label "hasLegalBasis"@en ,
+                              "법적 근거를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasLocationSituation
+ext1:hasLocationSituation rdf:type owl:ObjectProperty ;
+                          owl:inverseOf ext1:isLocationSituationOf ;
+                          rdf:type owl:InverseFunctionalProperty ;
+                          rdfs:domain ext1:HeritageObject ;
+                          rdfs:range ext1:LocationSituation ;
+                          rdfs:label "hasLocationSituation"@en ,
+                                     "소재 상황을 가짐"@ko ;
+                          rdfs:seeAlso <https://w3id.org/arco/ontology/location/hasTimeIndexedTypedLocation> .
+
+
+###  http://example.org/myculturalheritage/ext#hasLocationType
+ext1:hasLocationType rdf:type owl:ObjectProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain ext1:LocationSituation ;
+                     rdfs:range ext1:LocationType ;
+                     rdfs:label "hasLocationType"@en ,
+                                "소재 유형을 가짐"@ko ;
+                     rdfs:seeAlso <https://w3id.org/arco/ontology/location/hasLocationType> .
+
+
+###  http://example.org/myculturalheritage/ext#hasNarrowerConcept
+ext1:hasNarrowerConcept rdf:type owl:ObjectProperty ;
+                        rdfs:domain ext1:ClassificationConcept ;
+                        rdfs:range ext1:ClassificationConcept ;
+                        rdfs:label "hasNarrowerConcept"@en ,
+                                   "하위 분류를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasPartPlace
+ext1:hasPartPlace rdf:type owl:ObjectProperty ;
+                  owl:inverseOf ext1:isPartOfPlace ;
+                  rdfs:domain ext1:Place ;
+                  rdfs:range ext1:Place ;
+                  rdfs:label "hasPartPlace"@en ,
+                             "하위 장소를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasPeriod
+ext1:hasPeriod rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain ext1:Dating ;
+               rdfs:range ext1:Period ;
+               rdfs:label "hasPeriod"@en ,
+                          "시대를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasReleaseBasis
+ext1:hasReleaseBasis rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf ext1:hasLegalBasis ;
+                     rdfs:domain ext1:Designation ;
+                     rdfs:range ext1:LegalBasis ;
+                     rdfs:label "hasReleaseBasis"@en ,
+                                "해제 근거를 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#hasReleaseType
+ext1:hasReleaseType rdf:type owl:ObjectProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain ext1:Designation ;
+                    rdfs:range ext1:ReleaseType ;
+                    rdfs:comment "N2: 지정이 어떤 유형(승격·재지정 등)으로 해제되었는지"@ko ;
+                    rdfs:label "hasReleaseType"@en ,
+                               "해제 유형을 가짐"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#isClassifiedAs
+ext1:isClassifiedAs rdf:type owl:ObjectProperty ;
+                    rdfs:domain ext1:HeritageObject ;
+                    rdfs:range ext1:ClassificationConcept ;
+                    rdfs:label "isClassifiedAs"@en ,
+                               "분류됨"@ko ;
+                    rdfs:seeAlso <https://w3id.org/arco/ontology/core/isClassifiedBy> .
+
+
+###  http://example.org/myculturalheritage/ext#isDatingOf
+ext1:isDatingOf rdf:type owl:ObjectProperty ;
+                rdfs:domain ext1:Dating ;
+                rdfs:range ext1:HeritageObject ;
+                rdfs:label "isDatingOf"@en ,
+                           "제작시기의 대상임"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#isDesignationOf
+ext1:isDesignationOf rdf:type owl:ObjectProperty ;
+                     rdfs:domain ext1:Designation ;
+                     rdfs:range ext1:HeritageObject ;
+                     rdfs:label "isDesignationOf"@en ,
+                                "지정 대상임"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#isLocationSituationOf
+ext1:isLocationSituationOf rdf:type owl:ObjectProperty ;
+                           rdfs:domain ext1:LocationSituation ;
+                           rdfs:range ext1:HeritageObject ;
+                           rdfs:label "isLocationSituationOf"@en ,
+                                      "소재 상황의 대상임"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#isPartOfPlace
+ext1:isPartOfPlace rdf:type owl:ObjectProperty ,
+                            owl:TransitiveProperty ;
+                   rdfs:domain ext1:Place ;
+                   rdfs:range ext1:Place ;
+                   rdfs:label "isPartOfPlace"@en ,
+                              "상위 장소에 속함"@ko ;
+                   rdfs:seeAlso <https://w3id.org/arco/ontology/core/isPartOf> .
+
+
+###  http://example.org/myculturalheritage/ext#nextDesignation
+ext1:nextDesignation rdf:type owl:ObjectProperty ;
+                     owl:inverseOf ext1:previousDesignation ;
+                     rdf:type owl:FunctionalProperty ;
+                     rdfs:domain ext1:Designation ;
+                     rdfs:range ext1:Designation ;
+                     rdfs:label "nextDesignation"@en ,
+                                "다음 지정"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#previousDesignation
+ext1:previousDesignation rdf:type owl:ObjectProperty ,
+                                  owl:FunctionalProperty ,
+                                  owl:AsymmetricProperty ,
+                                  owl:IrreflexiveProperty ;
+                         rdfs:domain ext1:Designation ;
+                         rdfs:range ext1:Designation ;
+                         rdfs:label "previousDesignation"@en ,
+                                    "이전 지정"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#toLocation
+ext1:toLocation rdf:type owl:ObjectProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain ext1:LocationChange ;
+                rdfs:range ext1:LocationSituation ;
+                rdfs:comment "N5: 소재 변경 이후의 소재 상황"@ko ;
+                rdfs:label "toLocation"@en ,
+                           "이후 소재"@ko .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://example.org/myculturalheritage/ext#changeCause
+ext1:changeCause rdf:type owl:DatatypeProperty ;
+                 rdfs:domain ext1:LocationChange ;
+                 rdfs:range xsd:string ;
+                 rdfs:comment "N5"@ko ;
+                 rdfs:label "changeCause"@en ,
+                            "변경 사유"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#changeDate
+ext1:changeDate rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain ext1:LocationChange ;
+                rdfs:range xsd:dateTime ;
+                rdfs:comment "N5"@ko ;
+                rdfs:label "changeDate"@en ,
+                           "변경일"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#fullAddress
+ext1:fullAddress rdf:type owl:DatatypeProperty ;
+                 rdfs:domain ext1:LocationSituation ;
+                 rdfs:range xsd:string ;
+                 rdfs:label "fullAddress"@en ,
+                            "상세주소"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#legalBasisText
+ext1:legalBasisText rdf:type owl:DatatypeProperty ;
+                    rdfs:domain ext1:LegalBasis ;
+                    rdfs:range xsd:string ;
+                    rdfs:comment "N3"@ko ;
+                    rdfs:label "legalBasisText"@en ,
+                               "법령명·조항"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#locationValidFrom
+ext1:locationValidFrom rdf:type owl:DatatypeProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:domain ext1:LocationSituation ;
+                       rdfs:range xsd:dateTime ;
+                       rdfs:comment "N5: 지정 시점 소재지 판별용. Designation의 validFrom과 domain이 달라 별도 속성"@ko ;
+                       rdfs:label "locationValidFrom"@en ,
+                                  "소재 시작일"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#locationValidTo
+ext1:locationValidTo rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain ext1:LocationSituation ;
+                     rdfs:range xsd:dateTime ;
+                     rdfs:comment "N5"@ko ;
+                     rdfs:label "locationValidTo"@en ,
+                                "소재 종료일"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#quantityUnit
+ext1:quantityUnit rdf:type owl:DatatypeProperty ;
+                  rdfs:domain ext1:HeritageObject ;
+                  rdfs:range xsd:string ;
+                  rdfs:label "quantityUnit"@en ,
+                             "수량 단위"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#quantityValue
+ext1:quantityValue rdf:type owl:DatatypeProperty ;
+                   rdfs:domain ext1:HeritageObject ;
+                   rdfs:range xsd:decimal ;
+                   rdfs:label "quantityValue"@en ,
+                              "수량 값"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#releaseReason
+ext1:releaseReason rdf:type owl:DatatypeProperty ;
+                   rdfs:domain ext1:Designation ;
+                   rdfs:range xsd:string ;
+                   rdfs:comment "N2: 해제 사유(자료에 있는 경우)"@ko ;
+                   rdfs:label "releaseReason"@en ,
+                              "해제 사유"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#validFrom
+ext1:validFrom rdf:type owl:DatatypeProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain ext1:Designation ;
+               rdfs:range xsd:dateTime ;
+               rdfs:label "validFrom"@en ,
+                          "지정일(시작)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#validTo
+ext1:validTo rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain ext1:Designation ;
+             rdfs:range xsd:dateTime ;
+             rdfs:label "validTo"@en ,
+                        "해제일(종료)"@ko .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://example.org/myculturalheritage/ext#ClassificationConcept
+ext1:ClassificationConcept rdf:type owl:Class ;
+                           rdfs:comment "분류 체계에서 고유한 정의와 하나의 상위 분류를 갖는 분류 항목 하나"@ko ;
+                           rdfs:label "Classification concept"@en ,
+                                      "분류 개념"@ko ;
+                           rdfs:seeAlso <https://w3id.org/arco/ontology/core/Concept> .
+
+
+###  http://example.org/myculturalheritage/ext#Dating
+ext1:Dating rdf:type owl:Class ;
+            rdfs:comment "한 유산의 제작 시기에 대한 시대 값 진술 하나"@ko ;
+            rdfs:label "Dating"@en ,
+                       "제작시기"@ko ;
+            rdfs:seeAlso <https://w3id.org/arco/ontology/context-description/Dating> .
+
+
+###  http://example.org/myculturalheritage/ext#Designation
+ext1:Designation rdf:type owl:Class ;
+                 rdfs:comment "승격, 격하 등 지정 유형이 바뀌거나 해제 후 재지정될 경우 새로운 지정(Designation)으로 분리한다"@ko ,
+                              "하나의 문회유산 객체가 하나의 지정 유형으로 중단 없이 지정되어 있는 하나의 구간(지정일~해제일)"@ko ;
+                 rdfs:label "Designation"@en ,
+                            "지정"@ko ;
+                 rdfs:seeAlso <https://w3id.org/arco/ontology/core/ClassificationInTime> .
+
+
+###  http://example.org/myculturalheritage/ext#DesignationCategory
+ext1:DesignationCategory rdf:type owl:Class ;
+                         rdfs:comment "국보, 보물 사적 등 법령이 요건과 보호 효과를 따로 정한 지정 범주 하나"@ko ;
+                         rdfs:label "Designation category"@en ,
+                                    "지정 유형"@ko ;
+                         rdfs:seeAlso <https://w3id.org/arco/ontology/core/Concept> .
+
+
+###  http://example.org/myculturalheritage/ext#HeritageObject
+ext1:HeritageObject rdf:type owl:Class ;
+                    rdfs:comment "문화유산으로써 하나의 지정과 관리 명칭을 받고 다뤄지는 하나의 객체"@ko ;
+                    rdfs:label "Heritage object"@en ,
+                               "문화유산 객체"@ko ;
+                    rdfs:seeAlso <https://w3id.org/arco/ontology/arco/CulturalProperty> .
+
+
+###  http://example.org/myculturalheritage/ext#Institution
+ext1:Institution rdf:type owl:Class ;
+                 rdfs:comment "하나의 조직체로서 존속하는 기관(박물관, 서원 등) 하나"@ko ;
+                 rdfs:label "Institution"@en ,
+                            "기관"@ko ;
+                 rdfs:seeAlso <https://w3id.org/arco/ontology/core/Agent> .
+
+
+###  http://example.org/myculturalheritage/ext#LegalBasis
+ext1:LegalBasis rdf:type owl:Class ;
+                rdfs:comment "문화유산 객체가 지정되거나 해제된 당시 적용 중이던 법률 규정 하나"@ko ,
+                             "법령명, 조, 항까지 포함된 특정된 규정 하나"@ko ;
+                rdfs:label "LegalBasis"@en ,
+                           "법적 근거"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LocationChange
+ext1:LocationChange rdf:type owl:Class ;
+                    rdfs:comment "한 유산이 이전 소재에서 이후 소재로 옮겨진 사건 하나"@ko ;
+                    rdfs:label "LocationChange"@en ,
+                               "소재 변경"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LocationSituation
+ext1:LocationSituation rdf:type owl:Class ;
+                       rdfs:comment "한 유산이 특정 기간 동안 위치한 장소 하나"@ko ;
+                       rdfs:label "Location situation"@en ,
+                                  "소재"@ko ;
+                       rdfs:seeAlso <https://w3id.org/arco/ontology/location/TimeIndexedTypedLocation> .
+
+
+###  http://example.org/myculturalheritage/ext#LocationType
+ext1:LocationType rdf:type owl:Class ;
+                  rdfs:comment "소재 정보를 얻은 원자료의 열 하나(소재지 열, 상세주소 열, 소재 변경 열)에 대응하는 기록 유형 하나"@ko ;
+                  rdfs:label "Location type"@en ,
+                             "소재 유형"@ko ;
+                  rdfs:seeAlso <https://w3id.org/arco/ontology/location/LocationType> .
+
+
+###  http://example.org/myculturalheritage/ext#Period
+ext1:Period rdf:type owl:Class ;
+            rdfs:comment "시작과 끝으로 경계 지어지는 연속된 하나의 역사 시간 구간(고려, 조선 등)"@ko ;
+            rdfs:label "Period"@en ,
+                       "시대"@ko ;
+            rdfs:seeAlso <https://w3id.org/arco/ontology/core/Concept> .
+
+
+###  http://example.org/myculturalheritage/ext#Place
+ext1:Place rdf:type owl:Class ;
+           rdfs:comment "법령이나 고시로 경계가 정해진 행정 구역 하나"@ko ;
+           rdfs:label "Place"@en ,
+                      "장소"@ko ;
+           rdfs:seeAlso <https://w3id.org/italia/onto/CLV/Feature> .
+
+
+###  http://example.org/myculturalheritage/ext#ReleaseType
+ext1:ReleaseType rdf:type owl:Class ;
+                 rdfs:comment "승격, 격하, 해제 후 재지정, 보존가치 상실 등 해제의 직접 원인과 후속 지정 여부로 구분되는 해제 방식 하나"@ko ;
+                 rdfs:label "ReleaseType"@en ,
+                            "해제 유형"@ko ;
+                 rdfs:seeAlso <https://w3id.org/arco/ontology/core/Concept> .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://example.org/myculturalheritage/ext#Cat_HistoricSite
+ext1:Cat_HistoricSite rdf:type owl:NamedIndividual ,
+                               ext1:DesignationCategory ;
+                      rdfs:label "Historic Site"@en ,
+                                 "사적"@ko ;
+                      rdfs:seeAlso <http://www.wikidata.org/entity/Q483275> .
+
+
+###  http://example.org/myculturalheritage/ext#Cat_NationalTreasure
+ext1:Cat_NationalTreasure rdf:type owl:NamedIndividual ,
+                                   ext1:DesignationCategory ;
+                          rdfs:label "National Treasure"@en ,
+                                     "국보"@ko ;
+                          rdfs:seeAlso <http://www.wikidata.org/entity/Q486245> .
+
+
+###  http://example.org/myculturalheritage/ext#Cat_Treasure
+ext1:Cat_Treasure rdf:type owl:NamedIndividual ,
+                           ext1:DesignationCategory ;
+                  rdfs:label "Treasure"@en ,
+                             "보물"@ko ;
+                  rdfs:seeAlso <http://www.wikidata.org/entity/Q11233289> .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_Books
+ext1:Cls_Books rdf:type owl:NamedIndividual ,
+                        ext1:ClassificationConcept ;
+               ext1:hasBroaderConcept ext1:Cls_DocHeritage ;
+               rdfs:label "전적류"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_CeramicCraft
+ext1:Cls_CeramicCraft rdf:type owl:NamedIndividual ,
+                               ext1:ClassificationConcept ;
+                      ext1:hasBroaderConcept ext1:Cls_LivingCraft ;
+                      rdfs:label "토도자공예"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_DocHeritage
+ext1:Cls_DocHeritage rdf:type owl:NamedIndividual ,
+                              ext1:ClassificationConcept ;
+                     rdfs:label "기록유산"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_Documents
+ext1:Cls_Documents rdf:type owl:NamedIndividual ,
+                            ext1:ClassificationConcept ;
+                   ext1:hasBroaderConcept ext1:Cls_DocHeritage ;
+                   rdfs:label "문서류"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_GovWoodblock
+ext1:Cls_GovWoodblock rdf:type owl:NamedIndividual ,
+                               ext1:ClassificationConcept ;
+                      ext1:hasBroaderConcept ext1:Cls_Woodblock ;
+                      rdfs:label "관판본"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_LivingCraft
+ext1:Cls_LivingCraft rdf:type owl:NamedIndividual ,
+                              ext1:ClassificationConcept ;
+                     ext1:hasBroaderConcept ext1:Cls_Relic ;
+                     rdfs:label "생활공예"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_Relic
+ext1:Cls_Relic rdf:type owl:NamedIndividual ,
+                        ext1:ClassificationConcept ;
+               rdfs:label "유물"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_RoyalDocuments
+ext1:Cls_RoyalDocuments rdf:type owl:NamedIndividual ,
+                                 ext1:ClassificationConcept ;
+                        ext1:hasBroaderConcept ext1:Cls_Documents ;
+                        rdfs:label "국왕문서"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_RoyalOrders
+ext1:Cls_RoyalOrders rdf:type owl:NamedIndividual ,
+                              ext1:ClassificationConcept ;
+                     ext1:hasBroaderConcept ext1:Cls_RoyalDocuments ;
+                     rdfs:label "교령류"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_ScienceTech
+ext1:Cls_ScienceTech rdf:type owl:NamedIndividual ,
+                              ext1:ClassificationConcept ;
+                     ext1:hasBroaderConcept ext1:Cls_Relic ;
+                     rdfs:label "과학기술"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_SiteStructure
+ext1:Cls_SiteStructure rdf:type owl:NamedIndividual ,
+                                ext1:ClassificationConcept ;
+                       rdfs:label "유적건조물"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_Tomb
+ext1:Cls_Tomb rdf:type owl:NamedIndividual ,
+                       ext1:ClassificationConcept ;
+              ext1:hasBroaderConcept ext1:Cls_SiteStructure ;
+              rdfs:label "무덤"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_TombOther
+ext1:Cls_TombOther rdf:type owl:NamedIndividual ,
+                            ext1:ClassificationConcept ;
+                   ext1:hasBroaderConcept ext1:Cls_TombSub ;
+                   rdfs:label "기타"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_TombSub
+ext1:Cls_TombSub rdf:type owl:NamedIndividual ,
+                          ext1:ClassificationConcept ;
+                 ext1:hasBroaderConcept ext1:Cls_Tomb ;
+                 rdfs:label "무덤"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_WeaponsClass
+ext1:Cls_WeaponsClass rdf:type owl:NamedIndividual ,
+                               ext1:ClassificationConcept ;
+                      ext1:hasBroaderConcept ext1:Cls_ScienceTech ;
+                      rdfs:label "무기병기류"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_WhitePorcelain
+ext1:Cls_WhitePorcelain rdf:type owl:NamedIndividual ,
+                                 ext1:ClassificationConcept ;
+                        ext1:hasBroaderConcept ext1:Cls_CeramicCraft ;
+                        rdfs:label "백자"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Cls_Woodblock
+ext1:Cls_Woodblock rdf:type owl:NamedIndividual ,
+                            ext1:ClassificationConcept ;
+                   ext1:hasBroaderConcept ext1:Cls_Books ;
+                   rdfs:label "목판본"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating01
+ext1:Dating01 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Joseon ;
+              rdfs:label "제작시기: 백자 동화매국문 병"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating02
+ext1:Dating02 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Joseon ;
+              rdfs:label "제작시기: 귀함별황자총통(1596년조)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating03
+ext1:Dating03 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Joseon ;
+              rdfs:label "제작시기: 태종11년이형원종공신록권부함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating04
+ext1:Dating04 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Goryeo ;
+              rdfs:label "제작시기: 삼국유사 권4~5"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating05
+ext1:Dating05 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Joseon ;
+              rdfs:label "제작시기: 삼국사기"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Dating06
+ext1:Dating06 rdf:type owl:NamedIndividual ,
+                       ext1:Dating ;
+              ext1:hasPeriod ext1:Period_Unknown ;
+              rdfs:label "제작시기: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des01
+ext1:Des01 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_NationalTreasure ;
+           ext1:hasReleaseBasis ext1:LB_CPA_Art31 ;
+           ext1:hasReleaseType ext1:Rel_LossOfValue ;
+           ext1:validFrom "1974-07-09T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "2020-06-23T00:00:00"^^xsd:dateTime ;
+           rdfs:label "국보 지정: 백자 동화매국문 병"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des02
+ext1:Des02 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_NationalTreasure ;
+           ext1:hasReleaseBasis ext1:LB_CPA_Art12 ;
+           ext1:hasReleaseType ext1:Rel_Forgery ;
+           ext1:validFrom "1992-09-04T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "1996-08-31T00:00:00"^^xsd:dateTime ;
+           rdfs:label "국보 지정: 귀함별황자총통(1596년조)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des03
+ext1:Des03 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_NationalTreasure ;
+           ext1:hasReleaseBasis ext1:LB_CPA_Art31 ;
+           ext1:hasReleaseType ext1:Rel_Downgrade ;
+           ext1:validFrom "1993-04-27T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "2010-08-25T00:00:00"^^xsd:dateTime ;
+           rdfs:label "국보 지정: 태종11년이형원종공신록권부함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des04
+ext1:Des04 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_Treasure ;
+           ext1:hasReleaseBasis ext1:LB_CPA_Art31 ;
+           ext1:hasReleaseType ext1:Rel_Promotion ;
+           ext1:validFrom "2002-10-19T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "2020-08-27T00:00:00"^^xsd:dateTime ;
+           rdfs:label "보물 지정: 삼국유사 권4~5"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des05
+ext1:Des05 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_Treasure ;
+           ext1:hasReleaseBasis ext1:LB_CPA_Art31 ;
+           ext1:hasReleaseType ext1:Rel_Promotion ;
+           ext1:validFrom "1970-12-30T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "2018-02-22T00:00:00"^^xsd:dateTime ;
+           rdfs:label "보물 지정: 삼국사기"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Des06
+ext1:Des06 rdf:type owl:NamedIndividual ,
+                    ext1:Designation ;
+           ext1:hasDesignationCategory ext1:Cat_HistoricSite ;
+           ext1:hasReleaseType ext1:Rel_ReleaseAndRedesignation ;
+           ext1:validFrom "1963-01-21T00:00:00"^^xsd:dateTime ;
+           ext1:validTo "1964-09-08T00:00:00"^^xsd:dateTime ;
+           rdfs:label "사적 지정: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Inst_NationalGugungMuseum
+ext1:Inst_NationalGugungMuseum rdf:type owl:NamedIndividual ,
+                                        ext1:Institution ;
+                               rdfs:label "국립고궁박물관"@ko ;
+                               rdfs:seeAlso <http://www.wikidata.org/entity/Q335998> .
+
+
+###  http://example.org/myculturalheritage/ext#Inst_NationalMuseumOfKorea
+ext1:Inst_NationalMuseumOfKorea rdf:type owl:NamedIndividual ,
+                                         ext1:Institution ;
+                                rdfs:label "국립중앙박물관"@ko ;
+                                rdfs:seeAlso <http://www.wikidata.org/entity/Q494407> .
+
+
+###  http://example.org/myculturalheritage/ext#Inst_NavalAcademyMuseum
+ext1:Inst_NavalAcademyMuseum rdf:type owl:NamedIndividual ,
+                                      ext1:Institution ;
+                             rdfs:label "해군사관학교박물관"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Inst_OksanSeowon
+ext1:Inst_OksanSeowon rdf:type owl:NamedIndividual ,
+                               ext1:Institution ;
+                      rdfs:label "옥산서원"@ko ;
+                      rdfs:seeAlso <http://www.wikidata.org/entity/Q625744> .
+
+
+###  http://example.org/myculturalheritage/ext#LB_CPA_Art12
+ext1:LB_CPA_Art12 rdf:type owl:NamedIndividual ,
+                           ext1:LegalBasis ;
+                  ext1:legalBasisText "1996년 「문화재보호법」 제12조 제1항" ;
+                  rdfs:label "1996년 「문화재보호법」 제12조 제1항"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LB_CPA_Art31
+ext1:LB_CPA_Art31 rdf:type owl:NamedIndividual ,
+                           ext1:LegalBasis ;
+                  ext1:legalBasisText "「문화재보호법」 제31조 제1항" ;
+                  rdfs:label "「문화재보호법」 제31조 제1항"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LC06
+ext1:LC06 rdf:type owl:NamedIndividual ,
+                   ext1:LocationChange ;
+          ext1:fromLocation ext1:Loc06b ;
+          ext1:toLocation ext1:Loc06c ;
+          rdfs:comment "조사 자료(문화유산_해제유형_조사.xlsx)의 소재 변경 값. 변경 시점과 사유는 조사되지 않음"@ko ;
+          rdfs:label "소재 변경: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LT_AddressColumn
+ext1:LT_AddressColumn rdf:type owl:NamedIndividual ,
+                               ext1:LocationType ;
+                      rdfs:label "상세주소 열 기준"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LT_SojijaeColumn
+ext1:LT_SojijaeColumn rdf:type owl:NamedIndividual ,
+                               ext1:LocationType ;
+                      rdfs:label "소재지 열 기준"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#LT_SurveyColumn
+ext1:LT_SurveyColumn rdf:type owl:NamedIndividual ,
+                              ext1:LocationType ;
+                     rdfs:label "소재 변경 열 기준"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc01a
+ext1:Loc01a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Yongsan ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 백자 동화매국문 병"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc01b
+ext1:Loc01b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atInstitution ext1:Inst_NationalMuseumOfKorea ;
+            ext1:atPlace ext1:Place_Yongsan ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "서울특별시 용산구 서빙고로 137 (용산동6가, 국립중앙박물관)" ;
+            rdfs:label "상세주소 열: 백자 동화매국문 병"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc02a
+ext1:Loc02a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Changwon ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 귀함별황자총통(1596년조)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc02b
+ext1:Loc02b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atInstitution ext1:Inst_NavalAcademyMuseum ;
+            ext1:atPlace ext1:Place_Jinhae ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "경남 창원시 진해구 영곡동 해군사관학교박물관" ;
+            rdfs:label "상세주소 열: 귀함별황자총통(1596년조)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc03a
+ext1:Loc03a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Yeongdong ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 태종11년이형원종공신록권부함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc03b
+ext1:Loc03b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atInstitution ext1:Inst_NationalGugungMuseum ;
+            ext1:atPlace ext1:Place_Jongno ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "서울 종로구 사직로 34 국립고궁박물관" ;
+            rdfs:label "상세주소 열: 태종11년이형원종공신록권부함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc04a
+ext1:Loc04a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Geumjeong ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 삼국유사 권4~5"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc04b
+ext1:Loc04b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Geumjeong ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "부산광역시 금정구" ;
+            rdfs:label "상세주소 열: 삼국유사 권4~5"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc05a
+ext1:Loc05a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Gyeongju ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 삼국사기"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc05b
+ext1:Loc05b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atInstitution ext1:Inst_OksanSeowon ;
+            ext1:atPlace ext1:Place_Gyeongju ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "경북 경주시 안강읍 옥산리 7 옥산서원" ;
+            rdfs:label "상세주소 열: 삼국사기"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc06a
+ext1:Loc06a rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Namwon ;
+            ext1:hasLocationType ext1:LT_SojijaeColumn ;
+            rdfs:label "소재지 열: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc06b
+ext1:Loc06b rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Namwon ;
+            ext1:hasLocationType ext1:LT_AddressColumn ;
+            ext1:fullAddress "전북 남원시 동충동 420번지" ;
+            rdfs:label "상세주소 열: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Loc06c
+ext1:Loc06c rdf:type owl:NamedIndividual ,
+                     ext1:LocationSituation ;
+            ext1:atPlace ext1:Place_Namwon ;
+            ext1:hasLocationType ext1:LT_SurveyColumn ;
+            ext1:fullAddress "전라북도 남원시 만인로 3" ;
+            rdfs:label "소재 변경 열: 만인의총"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Obj01_BaekjaBottle
+ext1:Obj01_BaekjaBottle rdf:type owl:NamedIndividual ,
+                                 ext1:HeritageObject ;
+                        ext1:hasDating ext1:Dating01 ;
+                        ext1:hasDesignation ext1:Des01 ;
+                        ext1:hasLocationSituation ext1:Loc01a ,
+                                                  ext1:Loc01b ;
+                        ext1:isClassifiedAs ext1:Cls_WhitePorcelain ;
+                        ext1:quantityUnit "개" ;
+                        ext1:quantityValue 1 ;
+                        rdfs:label "White Porcelain Bottle with Plum and Chrysanthemum Design in Underglaze Copper"@en ,
+                                   "白磁 銅畵梅菊文 瓶"@ko-hani ,
+                                   "백자 동화매국문 병"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Obj02_GwihamByeolhwangja
+ext1:Obj02_GwihamByeolhwangja rdf:type owl:NamedIndividual ,
+                                       ext1:HeritageObject ;
+                              ext1:hasDating ext1:Dating02 ;
+                              ext1:hasDesignation ext1:Des02 ;
+                              ext1:hasLocationSituation ext1:Loc02a ,
+                                                        ext1:Loc02b ;
+                              ext1:isClassifiedAs ext1:Cls_WeaponsClass ;
+                              ext1:quantityUnit "점" ;
+                              ext1:quantityValue 1 ;
+                              rdfs:label "Gwihambyeolhwangja Rifle Barrel"@en ,
+                                         "龜艦別黃字銃筒(一五九六年造)"@ko-hani ,
+                                         "귀함별황자총통(1596년조)"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Obj03_TaejongMeritCertificateBox
+ext1:Obj03_TaejongMeritCertificateBox rdf:type owl:NamedIndividual ,
+                                               ext1:HeritageObject ;
+                                      ext1:hasDating ext1:Dating03 ;
+                                      ext1:hasDesignation ext1:Des03 ;
+                                      ext1:hasLocationSituation ext1:Loc03a ,
+                                                                ext1:Loc03b ;
+                                      ext1:isClassifiedAs ext1:Cls_RoyalOrders ;
+                                      ext1:quantityUnit "축" ;
+                                      ext1:quantityValue 1 ;
+                                      rdfs:label "Certificate of Annual Stipend Issued to Yi Hyeong for His Meritorious Deeds in the 11th Year of the King Taejong's Reign"@en ,
+                                                 "太宗十一年李衡原從功臣錄券附函"@ko-hani ,
+                                                 "태종11년이형원종공신록권부함"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Obj04_SamgukYusa
+ext1:Obj04_SamgukYusa rdf:type owl:NamedIndividual ,
+                               ext1:HeritageObject ;
+                      ext1:hasDating ext1:Dating04 ;
+                      ext1:hasDesignation ext1:Des04 ;
+                      ext1:hasLocationSituation ext1:Loc04a ,
+                                                ext1:Loc04b ;
+                      ext1:isClassifiedAs ext1:Cls_GovWoodblock ;
+                      ext1:quantityUnit "책" ;
+                      ext1:quantityValue 1 ;
+                      rdfs:comment "수량/면적 원자료: 2권1책"@ko ;
+                      rdfs:label "Samguk yusa (Memorabilia of the Three Kingdoms), Volumes 4-5"@en ,
+                                 "三國遺事 卷四~五"@ko-hani ,
+                                 "삼국유사 권4~5"@ko ;
+                      rdfs:seeAlso <http://www.wikidata.org/entity/Q485538> .
+
+
+###  http://example.org/myculturalheritage/ext#Obj05_SamgukSagi
+ext1:Obj05_SamgukSagi rdf:type owl:NamedIndividual ,
+                               ext1:HeritageObject ;
+                      ext1:hasDating ext1:Dating05 ;
+                      ext1:hasDesignation ext1:Des05 ;
+                      ext1:hasLocationSituation ext1:Loc05a ,
+                                                ext1:Loc05b ;
+                      ext1:isClassifiedAs ext1:Cls_GovWoodblock ;
+                      ext1:quantityUnit "책" ;
+                      ext1:quantityValue 9 ;
+                      rdfs:label "Samguk sagi (History of the Three Kingdoms)"@en ,
+                                 "三國史記"@ko-hani ,
+                                 "삼국사기"@ko ;
+                      rdfs:seeAlso <http://www.wikidata.org/entity/Q485552> .
+
+
+###  http://example.org/myculturalheritage/ext#Obj06_Maninuichong
+ext1:Obj06_Maninuichong rdf:type owl:NamedIndividual ,
+                                 ext1:HeritageObject ;
+                        ext1:hasDating ext1:Dating06 ;
+                        ext1:hasDesignation ext1:Des06 ;
+                        ext1:hasLocationSituation ext1:Loc06a ,
+                                                  ext1:Loc06b ,
+                                                  ext1:Loc06c ;
+                        ext1:isClassifiedAs ext1:Cls_TombOther ;
+                        rdfs:label "만인의총"@ko ;
+                        rdfs:seeAlso <http://www.wikidata.org/entity/Q16092911> .
+
+
+###  http://example.org/myculturalheritage/ext#Period_Goryeo
+ext1:Period_Goryeo rdf:type owl:NamedIndividual ,
+                            ext1:Period ;
+                   rdfs:label "Goryeo period"@en ,
+                              "고려시대"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Period_Joseon
+ext1:Period_Joseon rdf:type owl:NamedIndividual ,
+                            ext1:Period ;
+                   rdfs:label "Joseon period"@en ,
+                              "조선시대"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Period_Unknown
+ext1:Period_Unknown rdf:type owl:NamedIndividual ,
+                             ext1:Period ;
+                    rdfs:label "시대미상"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Busan
+ext1:Place_Busan rdf:type owl:NamedIndividual ,
+                          ext1:Place ;
+                 rdfs:label "부산광역시"@ko ;
+                 rdfs:seeAlso <http://www.wikidata.org/entity/Q16520> .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Changwon
+ext1:Place_Changwon rdf:type owl:NamedIndividual ,
+                             ext1:Place ;
+                    ext1:isPartOfPlace ext1:Place_Gyeongnam ;
+                    rdfs:label "창원시"@ko ;
+                    rdfs:seeAlso <http://www.wikidata.org/entity/Q243327> .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Chungbuk
+ext1:Place_Chungbuk rdf:type owl:NamedIndividual ,
+                             ext1:Place ;
+                    rdfs:label "충청북도"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Geumjeong
+ext1:Place_Geumjeong rdf:type owl:NamedIndividual ,
+                              ext1:Place ;
+                     ext1:isPartOfPlace ext1:Place_Busan ;
+                     rdfs:label "금정구"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Gyeongbuk
+ext1:Place_Gyeongbuk rdf:type owl:NamedIndividual ,
+                              ext1:Place ;
+                     rdfs:label "경상북도"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Gyeongju
+ext1:Place_Gyeongju rdf:type owl:NamedIndividual ,
+                             ext1:Place ;
+                    ext1:isPartOfPlace ext1:Place_Gyeongbuk ;
+                    rdfs:label "경주시"@ko ;
+                    rdfs:seeAlso <http://www.wikidata.org/entity/Q42097> .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Gyeongnam
+ext1:Place_Gyeongnam rdf:type owl:NamedIndividual ,
+                              ext1:Place ;
+                     rdfs:label "경상남도"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Jeonbuk
+ext1:Place_Jeonbuk rdf:type owl:NamedIndividual ,
+                            ext1:Place ;
+                   rdfs:label "전북특별자치도"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Jinhae
+ext1:Place_Jinhae rdf:type owl:NamedIndividual ,
+                           ext1:Place ;
+                  ext1:isPartOfPlace ext1:Place_Changwon ;
+                  rdfs:label "진해구"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Jongno
+ext1:Place_Jongno rdf:type owl:NamedIndividual ,
+                           ext1:Place ;
+                  ext1:isPartOfPlace ext1:Place_Seoul ;
+                  rdfs:label "종로구"@ko ;
+                  rdfs:seeAlso <http://www.wikidata.org/entity/Q36929> .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Namwon
+ext1:Place_Namwon rdf:type owl:NamedIndividual ,
+                           ext1:Place ;
+                  ext1:isPartOfPlace ext1:Place_Jeonbuk ;
+                  rdfs:label "남원시"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Seoul
+ext1:Place_Seoul rdf:type owl:NamedIndividual ,
+                          ext1:Place ;
+                 rdfs:label "서울특별시"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Yeongdong
+ext1:Place_Yeongdong rdf:type owl:NamedIndividual ,
+                              ext1:Place ;
+                     ext1:isPartOfPlace ext1:Place_Chungbuk ;
+                     rdfs:label "영동군"@ko ;
+                     rdfs:seeAlso <http://www.wikidata.org/entity/Q50261> .
+
+
+###  http://example.org/myculturalheritage/ext#Place_Yongsan
+ext1:Place_Yongsan rdf:type owl:NamedIndividual ,
+                            ext1:Place ;
+                   ext1:isPartOfPlace ext1:Place_Seoul ;
+                   rdfs:label "용산구"@ko ;
+                   rdfs:seeAlso <http://www.wikidata.org/entity/Q50429> .
+
+
+###  http://example.org/myculturalheritage/ext#Rel_Downgrade
+ext1:Rel_Downgrade rdf:type owl:NamedIndividual ,
+                            ext1:ReleaseType ;
+                   rdfs:label "Downgrade"@en ,
+                              "격하"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Rel_Forgery
+ext1:Rel_Forgery rdf:type owl:NamedIndividual ,
+                          ext1:ReleaseType ;
+                 rdfs:label "Forgery"@en ,
+                            "위조"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Rel_LossOfValue
+ext1:Rel_LossOfValue rdf:type owl:NamedIndividual ,
+                              ext1:ReleaseType ;
+                     rdfs:label "Loss of Preservation Value"@en ,
+                                "보존가치 상실"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Rel_Promotion
+ext1:Rel_Promotion rdf:type owl:NamedIndividual ,
+                            ext1:ReleaseType ;
+                   rdfs:label "Promotion"@en ,
+                              "승격"@ko .
+
+
+###  http://example.org/myculturalheritage/ext#Rel_ReleaseAndRedesignation
+ext1:Rel_ReleaseAndRedesignation rdf:type owl:NamedIndividual ,
+                                          ext1:ReleaseType ;
+                                 rdfs:label "Release followed by Re-designation"@en ,
+                                            "지정해제 후 재지정"@ko .
+
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( ext1:ClassificationConcept
+                ext1:Dating
+                ext1:Designation
+                ext1:DesignationCategory
+                ext1:HeritageObject
+                ext1:Institution
+                ext1:LegalBasis
+                ext1:LocationChange
+                ext1:LocationSituation
+                ext1:LocationType
+                ext1:Period
+                ext1:Place
+                ext1:ReleaseType
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
